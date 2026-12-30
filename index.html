@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOVEPAPER — Yuki-д</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Theme Tokens & Animations */
+        :root {
+            --bg-dark: #140f0c;
+            --gold-main: #f4d29c;
+            --gold-glow: #ffd89b;
+            --cream-muted: #c8b6a2;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--cream-muted);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Subtle radial warm glow at the top matching reference image */
+        .ambient-glow {
+            position: fixed;
+            top: -10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140vw;
+            height: 60vh;
+            background: radial-gradient(ellipse at center, rgba(255, 200, 120, 0.14) 0%, rgba(20, 15, 12, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Serif fonts */
+        .font-serif-elegant {
+            font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+        }
+
+        /* Glowing gold text matching "Yuki," and "Anata" */
+        .text-glow-gold {
+            color: var(--gold-main);
+            text-shadow: 0 0 18px rgba(244, 210, 156, 0.45), 0 0 36px rgba(255, 216, 155, 0.2);
+        }
+
+        .text-glow-soft {
+            color: var(--gold-main);
+            text-shadow: 0 0 12px rgba(244, 210, 156, 0.35);
+        }
+
+        /* Edison bulb twinkling animation */
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; filter: brightness(1.05); }
+            50% { opacity: 0.78; filter: brightness(0.9); }
+        }
+
+        .bulb-glow-1 { animation: twinkle 3.2s infinite ease-in-out; }
+        .bulb-glow-2 { animation: twinkle 4.1s infinite ease-in-out 0.8s; }
+        .bulb-glow-3 { animation: twinkle 3.6s infinite ease-in-out 1.5s; }
+        .bulb-glow-4 { animation: twinkle 4.5s infinite ease-in-out 0.3s; }
+
+        /* Screen fade transitions */
+        .screen {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .screen-hidden {
+            opacity: 0;
+            transform: translateY(18px);
+            pointer-events: none;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            visibility: hidden;
+        }
+        .screen-active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            position: relative;
+            visibility: visible;
+        }
+
+        /* Shake animation for wrong answers/passcode */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Floating golden dust / snow particles canvas */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Keypad button ripple / active state */
+        .keypad-btn {
+            background: rgba(244, 210, 156, 0.05);
+            border: 1px solid rgba(244, 210, 156, 0.16);
+            transition: all 0.18s ease;
+        }
+        .keypad-btn:active {
+            background: rgba(244, 210, 156, 0.22);
+            transform: scale(0.94);
+            box-shadow: 0 0 15px rgba(244, 210, 156, 0.25);
+        }
+
+        /* Option button hover & active */
+        .option-btn {
+            background: rgba(255, 240, 215, 0.03);
+            border: 1px solid rgba(200, 182, 162, 0.22);
+            transition: all 0.25s ease;
+        }
+        .option-btn:hover {
+            border-color: rgba(244, 210, 156, 0.5);
+            background: rgba(244, 210, 156, 0.08);
+        }
+        .option-correct {
+            border-color: #f4d29c !important;
+            background: rgba(244, 210, 156, 0.18) !important;
+            color: #fff3d6 !important;
+            box-shadow: 0 0 18px rgba(244, 210, 156, 0.3);
+        }
+        .option-wrong {
+            border-color: rgba(220, 100, 100, 0.6) !important;
+            background: rgba(220, 100, 100, 0.12) !important;
+        }
+
+        /* Wax seal subtle pulse */
+        @keyframes sealPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(212, 160, 88, 0.35), inset 0 0 10px rgba(0,0,0,0.4); }
+            50% { box-shadow: 0 0 32px rgba(244, 210, 156, 0.55), inset 0 0 10px rgba(0,0,0,0.4); }
+        }
+        .wax-seal {
+            animation: sealPulse 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center relative selection:bg-amber-900/50 selection:text-amber-200">
+
+    <!-- Ambient Warm Glow -->
+    <div class="ambient-glow"></div>
+
+    <!-- Ambient Floating Golden Particles Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Main Mobile-First Container (max-w 480px) -->
+    <div class="w-full max-w-[480px] min-h-screen flex flex-col relative z-10 pb-16">
+
+        <!-- Top Navigation Bar -->
+        <header class="w-full flex items-center justify-between px-6 pt-6 pb-3 text-[11px] tracking-[0.22em] uppercase text-[#c8b6a2]/90">
+            <button id="nav-back-btn" onclick="resetToStart()" class="flex items-center gap-2 hover:text-[#f4d29c] transition-colors cursor-pointer py-1">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>LOVEPAPER</span>
+            </button>
+            <div id="nav-status" class="flex items-center gap-1.5 text-[#c8b6a2]/85">
+                <svg id="nav-lock-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span id="nav-status-text">PRIVATE</span>
+            </div>
+        </header>
+
+        <!-- Realistic Draped Glowing Warm String Lights (SVG) -->
+        <div class="w-full overflow-hidden -mt-1 select-none pointer-events-none">
+            <svg viewBox="0 0 480 96" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="bulbHalo" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffe8b8" stop-opacity="0.75"/>
+                        <stop offset="35%" stop-color="#ffd080" stop-opacity="0.32"/>
+                        <stop offset="100%" stop-color="#140f0c" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="bulbCore" cx="50%" cy="40%" r="55%">
+                        <stop offset="0%" stop-color="#fffdf5"/>
+                        <stop offset="55%" stop-color="#ffe1a3"/>
+                        <stop offset="100%" stop-color="#e8a954"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- Draped wire -->
+                <path d="M -5 10 Q 55 58 115 12 Q 175 60 240 12 Q 305 60 365 12 Q 425 58 485 10" 
+                      fill="none" stroke="#3a3028" stroke-width="2" />
+
+                <!-- Bulb Group 1 (Left drape) -->
+                <g class="bulb-glow-1">
+                    <circle cx="28" cy="40" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="24.5" y="24" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(-14 28 28)"/>
+                    <ellipse cx="28" cy="39" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(-14 28 39)"/>
+                </g>
+                <g class="bulb-glow-2">
+                    <circle cx="58" cy="48" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="54.5" y="33" width="7" height="7" rx="1" fill="#2c241d"/>
+                    <ellipse cx="58" cy="48" rx="6.2" ry="8.8" fill="url(#bulbCore)"/>
+                </g>
+                <g class="bulb-glow-3">
+                    <circle cx="88" cy="40" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="84.5" y="25" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(14 88 28)"/>
+                    <ellipse cx="88" cy="40" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(14 88 40)"/>
+                </g>
+
+                <!-- Bulb Group 2 -->
+                <g class="bulb-glow-4">
+                    <circle cx="145" cy="42" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="141.5" y="27" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(-12 145 30)"/>
+                    <ellipse cx="145" cy="42" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(-12 145 42)"/>
+                </g>
+                <g class="bulb-glow-1">
+                    <circle cx="177" cy="50" r="34" fill="url(#bulbHalo)"/>
+                    <rect x="173.5" y="35" width="7" height="7" rx="1" fill="#2c241d"/>
+                    <ellipse cx="177" cy="50" rx="6.2" ry="8.8" fill="url(#bulbCore)"/>
+                </g>
+                <g class="bulb-glow-2">
+                    <circle cx="209" cy="42" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="205.5" y="27" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(12 209 30)"/>
+                    <ellipse cx="209" cy="42" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(12 209 42)"/>
+                </g>
+
+                <!-- Bulb Group 3 -->
+                <g class="bulb-glow-3">
+                    <circle cx="271" cy="42" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="267.5" y="27" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(-12 271 30)"/>
+                    <ellipse cx="271" cy="42" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(-12 271 42)"/>
+                </g>
+                <g class="bulb-glow-4">
+                    <circle cx="303" cy="50" r="34" fill="url(#bulbHalo)"/>
+                    <rect x="299.5" y="35" width="7" height="7" rx="1" fill="#2c241d"/>
+                    <ellipse cx="303" cy="50" rx="6.2" ry="8.8" fill="url(#bulbCore)"/>
+                </g>
+                <g class="bulb-glow-1">
+                    <circle cx="335" cy="42" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="331.5" y="27" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(12 335 30)"/>
+                    <ellipse cx="335" cy="42" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(12 335 42)"/>
+                </g>
+
+                <!-- Bulb Group 4 (Right drape) -->
+                <g class="bulb-glow-2">
+                    <circle cx="392" cy="40" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="388.5" y="25" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(-14 392 28)"/>
+                    <ellipse cx="392" cy="40" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(-14 392 40)"/>
+                </g>
+                <g class="bulb-glow-3">
+                    <circle cx="422" cy="48" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="418.5" y="33" width="7" height="7" rx="1" fill="#2c241d"/>
+                    <ellipse cx="422" cy="48" rx="6.2" ry="8.8" fill="url(#bulbCore)"/>
+                </g>
+                <g class="bulb-glow-4">
+                    <circle cx="452" cy="40" r="32" fill="url(#bulbHalo)"/>
+                    <rect x="448.5" y="24" width="7" height="7" rx="1" fill="#2c241d" transform="rotate(14 452 28)"/>
+                    <ellipse cx="452" cy="40" rx="6.2" ry="8.8" fill="url(#bulbCore)" transform="rotate(14 452 40)"/>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Screens Container -->
+        <main class="w-full px-6 flex-1 flex flex-col justify-start relative mt-2">
+
+            <!-- ==================== SCREEN 1: IQ QUIZ GATE ==================== -->
+            <section id="screen-quiz" class="screen screen-active flex flex-col items-center text-center pt-2">
+                <p class="text-[11px] tracking-[0.28em] uppercase text-[#f4d29c]/85 mb-2">SECRET LETTER</p>
+                <h1 class="text-2xl sm:text-3xl font-medium text-glow-gold font-serif-elegant mb-2">
+                    Yuki-д зориулсан нууц захидал
+                </h1>
+                <p class="text-[13px] text-[#c8b6a2]/85 leading-relaxed max-w-[320px] mb-7">
+                    Захидал руу орохын өмнө 3 амархан IQ асуултад хариулна уу ✨
+                </p>
+
+                <!-- Glowing Progress Indicator -->
+                <div class="flex items-center gap-3 mb-7" id="quiz-progress">
+                    <div class="progress-dot w-2.5 h-2.5 rounded-full bg-[#f4d29c] shadow-[0_0_10px_#f4d29c] transition-all duration-300"></div>
+                    <div class="progress-dot w-2.5 h-2.5 rounded-full bg-[#c8b6a2]/25 transition-all duration-300"></div>
+                    <div class="progress-dot w-2.5 h-2.5 rounded-full bg-[#c8b6a2]/25 transition-all duration-300"></div>
+                    <span id="quiz-counter" class="text-[11px] tracking-widest text-[#f4d29c]/90 ml-1">1 / 3</span>
+                </div>
+
+                <!-- Question Card -->
+                <div id="quiz-card" class="w-full rounded-2xl border border-[#f4d29c]/15 bg-[#1c1511]/80 backdrop-blur-sm p-6 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+                    <h2 id="question-text" class="text-[17px] sm:text-lg font-medium text-[#f4e6d0] leading-snug mb-6 min-h-[52px] flex items-center justify-center">
+                        <!-- Question injected by JS -->
+                    </h2>
+
+                    <div id="options-container" class="flex flex-col gap-3">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <!-- Feedback message -->
+                    <p id="quiz-feedback" class="text-[13px] mt-5 min-h-[20px] transition-opacity duration-300 opacity-0 font-medium"></p>
+                </div>
+            </section>
+
+            <!-- ==================== SCREEN 2: ENVELOPE & PASSCODE LOCK ==================== -->
+            <section id="screen-passcode" class="screen screen-hidden flex flex-col items-center text-center pt-2">
+                <!-- Wax Seal Envelope Graphic -->
+                <div class="relative w-28 h-20 mb-5 flex items-center justify-center">
+                    <div class="w-24 h-16 rounded-lg border border-[#f4d29c]/45 bg-gradient-to-br from-[#2a1f18] to-[#17110d] shadow-[0_8px_28px_rgba(0,0,0,0.6)] relative overflow-hidden">
+                        <!-- Envelope flap lines -->
+                        <svg viewBox="0 0 100 66" class="w-full h-full">
+                            <path d="M 0 0 L 50 38 L 100 0" fill="none" stroke="rgba(244,210,156,0.35)" stroke-width="1.5"/>
+                            <path d="M 0 66 L 38 30 M 100 66 L 62 30" fill="none" stroke="rgba(244,210,156,0.18)" stroke-width="1"/>
+                        </svg>
+                    </div>
+                    <!-- Glowing Wax Seal -->
+                    <div id="wax-seal-el" class="wax-seal absolute w-9 h-9 rounded-full bg-gradient-to-br from-[#e2b368] via-[#c79348] to-[#8f6226] border border-[#f7dfb0]/60 flex items-center justify-center text-[#1d140e]">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <h2 class="text-xl font-medium text-glow-gold font-serif-elegant mb-2">
+                    Баяр хүргэе, хайрт минь!
+                </h2>
+                <p class="text-[13px] text-[#c8b6a2]/90 max-w-[310px] leading-relaxed mb-1">
+                    Дугтуйг онгойлгохын тулд нууц кодоо оруулна уу.
+                </p>
+                <p class="font-serif-elegant italic text-[15px] text-[#f4d29c]/75 mb-6">
+                    Туслах үг: Миний утасны нууц код (6 орон)
+                </p>
+
+                <!-- 6-Digit Passcode Dots -->
+                <div id="passcode-dots-wrapper" class="flex items-center justify-center gap-3.5 mb-2">
+                    <div class="pin-dot w-3.5 h-3.5 rounded-full border border-[#f4d29c]/50 bg-transparent transition-all duration-200"></div>
+                    <div class="pin-dot w-3.5 h-3.5 rounded-full border border-[#f4d29c]/50 bg-transparent transition-all duration-200"></div>
+                    <div class="pin-dot w-3.5 h-3.5 rounded-full border border-[#f4d29c]/50 bg-transparent transition-all duration-200"></div>
+                    <div class="pin-dot w-3.5 h-3.5 rounded-full border border-[#f4d29c]/50 bg-transparent transition-all duration-200"></div>
+                    <div class="pin-dot w-3.5 h-3.5 rounded-full border border-[#f4d29c]/50 bg-transparent transition-all duration-200"></div>
+                    <div class="pin-dot w-3.5 h-3.5 rounded-full border border-[#f4d29c]/50 bg-transparent transition-all duration-200"></div>
+                </div>
+
+                <!-- Error / Hint feedback -->
+                <p id="passcode-feedback" class="text-[12.5px] min-h-[22px] text-[#e8938b] mb-4 transition-opacity duration-200 opacity-0">
+                    Нууц код буруу байна. Дахиад оролдоорой 💕
+                </p>
+
+                <!-- Numeric Keypad (0-9 + backspace) -->
+                <div class="grid grid-cols-3 gap-3.5 w-full max-w-[260px]">
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('1')">1</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('2')">2</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('3')">3</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('4')">4</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('5')">5</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('6')">6</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('7')">7</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('8')">8</button>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('9')">9</button>
+                    <div class="h-14"></div>
+                    <button class="keypad-btn h-14 rounded-2xl text-xl font-light text-[#f4e6d0]" onclick="pressKey('0')">0</button>
+                    <button class="keypad-btn h-14 rounded-2xl flex items-center justify-center text-[#c8b6a2]" onclick="pressBackspace()" aria-label="Backspace">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                            <line x1="18" y1="9" x2="12" y2="15"></line>
+                            <line x1="12" y1="9" x2="18" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== SCREEN 3: LOVE LETTER REVEAL ==================== -->
+            <section id="screen-letter" class="screen screen-hidden flex flex-col items-center text-center pt-1 pb-12">
+                <!-- Header matching reference image -->
+                <p class="text-[11px] sm:text-[12px] font-medium tracking-[0.32em] uppercase text-[#f6cc7a] mb-3">
+                    HAPPY NEW YEAR
+                </p>
+                
+                <h1 class="text-[42px] sm:text-[48px] leading-tight font-serif-elegant font-medium text-glow-gold mb-1">
+                    To my cutee...
+                </h1>
+
+                <p class="text-[14px] tracking-[0.22em] uppercase text-[#f6cc7a]/80 mb-2">
+                    Yuki
+                </p>
+                
+                <p class="font-serif-elegant italic text-[17px] text-[#c8b6a2]/90 mb-9 tracking-wide">
+                    December 2026
+                </p>
+
+                <!-- Heartfelt Love Letter Body -->
+                <div class="w-full text-left px-1 sm:px-3 space-y-5 text-[15.5px] sm:text-[16px] leading-[1.85] text-[#f2e7d8]/95 font-light">
+                    <p class="indent-6">
+                        Чамтайгаа хамт өнгөрүүлсэн нандин жил маань дуусах дөхсөн байна. Жил бүр л он солигдох мөчид "дараа жил өөрчлөгдөнө" гэж өөртөө амладаг ч урсгалаараа явсаар нэг л мэдэхэд дараагийн он тулчихсан байдаг байж билээ. Гэхдээ энэ жил тийм байсангүй. Учир нь надад чи минь байсан. Тэр нэг мартагдашгүй өдрийн 02:47-оос хойш би ирээдүйнхээ төлөө хичээх зорилготой болсон. Амьдралын минь хамгийн том баяр баясгалан болж ирсэн чамдаа маш их баярлалаа.
+                    </p>
+
+                    <p class="indent-6">
+                        Ганцхан жилийн дотор хамгийн их баярлаж, хамгийн их айж, бас хамгийн их гомдож үзлээ. "Хэрвээ тэгсэн бол, хэрвээ ингэчихсэн бол..." гэж бодсоор нойргүй өглөө болгосон шөнүүд цөөнгүй байсан шүү, хайрт нь. Гэхдээ л одоо бодоход бидний хувьд энэ жил байж болох хамгийн сэтгэл хөдөлгөм, хамгийн сайхан жил байсан гэж бодож байна. Яагаад ч юм таагүй зүйлс тохиолдох бүрт өмнөх үеүдээсээ нэг л өөр болчихсон байсан. Шантарсан, урам хугарсан, гунигласан үедээ "би чинь ийм хөөрхөн найз охинтой байж юундаа гуниглаад байгаа юм бэ" гэж өөрийн эрхгүй бодогддог болсон байсан. Одоо бол хайрт нь өөрсдийнхөө ирээдүйн төлөө хичээдэг болсон. Энэ л миний энэ жил авсан хамгийн том бэлэг байлаа.
+                    </p>
+
+                    <p class="indent-6">
+                        Хайр нь одоо болтол Улаанбаатарт байсан үеэ мартдаггүй, угаасаа яаж ч мартах вэ дээ. Тэр үеийн би бараг байж болох хамгийн хэцүү, ойлгомжгүй хувилбартаа орчихсон байсан юм болов уу даа. SAT-д бараг өөрийгөө өгчихсөн байсан. Маш их дарамттай, дээр нь санхүүгийн асуудал, ядаж байхад оноо ч ахихгүй бүр нэг тийм хачин болчихсон байсан гэх үү дээ. Тэр үеэ бодохоор чамаасаа 100, бүр 1000 удаа уучлалт гуймаар санагддаг. Ганц энэ ч биш, хайр нь тэнэгээсээ болж чамайгаа яасан ч их уурлуулж, гомдоосон юм бэ дээ. Одоо хэдий өнгөрсөн ч хайрыгаа уучлаарай. Хайр нь чамайгаа аз жаргалтай байлгахын тулд чадахаараа л хичээж байгаа шүү.
+                    </p>
+
+                    <p class="indent-6">
+                        Бас хайр нь анх удаа хүнээс цэцэг авснаа мартдаггүй ээ. Өмнө нь хэзээ ч амьд цэцэг авч байгаагүй болохоор ямар хариу үйлдэл гаргахаа мэдэхгүй аягүй хөгжилтэй бас эвгүй авчихсан. Болдог бол тэр үед буцаж очоод өөрийгөө нэг сайн зодчих юм сан. Гэхдээ өгсөн цэцгийг чинь чадахаараа л хайрлаж, арчилсан. Тэр үедээ тэр цэцгийг хайрынхаа оронд тавиад бодож үзсэн. Асарч тойглохгүй бол өдрөөс өдөрт гундаад л байдаг юм билээ. Тэгээд тэрнээс хойш энэ бүх хичээл зүтгэл, бэлтгэлийн эцэст хамгийн гол зорилго нь бид хоёрын сайн сайхан ирээдүй шүү дээ гэдгийг буцаад ойлгож чадсан нь миний хамгийн том амжилт байсан.
+                    </p>
+
+                    <p class="indent-6">
+                        Хайр нь заримдаа өөрсдийнхөө ирээдүйг аягүй гоёор төсөөлөх маш их дуртай. Хуримаа хийж байгаа үеэ, хамтдаа амьдрах байшиндаа анх орж байгаагаа, анхны машинаа авч байгаагаар төсөөлөх үнэхээр гоё байдаг шүү. Биднийг ийм гоё гэрэлт ирээдүй хүлээж байгаа гэхээр одоо ч баярлаад бараг уйлах шахах юм аа. Ингээд бодохоор ямар өрөвч зөөлөн болж байгаагаа анзаарч байна шүү.
+                    </p>
+
+                    <p class="indent-6">
+                        Энэ бол бидний дөнгөж 2 жил, цаашдаа чи бид хоёрыг дахиад олон олон жилүүд хүлээж байна. Энэ хүртэл бүх тэнэг үеүдийг минь, бодлогогүй хэлсэн үгсийг минь уучилж хамтдаа байсан чамдаа хязгааргүй их баярлалаа. Бас тэр нэг орой чамд хэлсэн үгсдээ хайр нь одоог хүртэл харамсдаг. Хэрвээ би тэр орой очиж уулзаагүй байсан бол гэж бодохоор л үнэхээр аймшигтай. Тэгэхэд л ямар том алдаа гаргах гэж байснаа ухаарч, очоод уулзсандаа маш их баярлаж, талархаж байна.
+                    </p>
+
+                    <p class="indent-6">
+                        Ингээд бодохоор жаргалтай, гунигтай, инээдтэй, харамсалтай маш их дурсамжийг хамтдаа бүтээсэн байна. Нэг бүрчлэн бичье гэвэл хайр нь энэ шөнө унтахгүй юм шиг байна аа hh. Цаашдаа улам илүү олон дурсамжуудыг хамтдаа бүтээнэ гэдэгт хайр нь итгэлтэй байгаа шүү.
+                    </p>
+
+                    <p class="indent-6">
+                        Ирж буй шинэ он маань чамд минь хамгийн сайхан бүхнийг, инээд хөөр, эрүүл энх, сэтгэлийн амар амгаланг авчраг ээ. Шинэ жилээр хүмүүс олон зүйл хүсдэг байх, харин хайрынх нь ганцхан хүсэл бол дараагийн, тэрний дараагийн гээд бүх шинэ жилийг яг энэ хэвээрээ, магадгүй улам илүү их хайр, ойлголцолтойгоор хамтдаа угтах шүү.
+                    </p>
+
+                    <p class="indent-6">
+                        2027 ондоо хоёулаа өөрсдийнхөө зорилгод нэг алхам ч гэсэн илүү ойртож, хэцүү үе тохиолдсон ч бие биенийхээ гараас чанга атгаад, хамгийн түрүүнд бие биетэйгээ ярилцаж давж гарцгаая. Чамайгаа өмнөхөөсөө ч илүү их хайрлаж, илүү их халамжилж, уйлахад чинь нулимсыг чинь арчих, инээхэд чинь хамт инээх хамгийн сайн түшиг чинь байх болно оо гэж амлая.
+                    </p>
+
+                    <p class="indent-6">
+                        Миний амьдралд орж ирж, ийм олон өнгийг нэмсэнд баярлалаа. Чи минь байгаа болохоор л би ирээдүйдээ итгэлтэй, зоригтой алхаж чадаж байгаа шүү.
+                    </p>
+
+                    <p class="indent-6 text-[#f6cc7a] font-normal">
+                        Шинэ оны мэнд хүргэе, хөөрхнөө. Хайр чамдаа бүр 3000 удаа хайртай шүү!
+                    </p>
+                </div>
+
+                <!-- Vertical Golden Divider Line (matching reference image) -->
+                <div class="w-[1px] h-14 bg-gradient-to-b from-transparent via-[#f6cc7a]/75 to-transparent my-10"></div>
+
+                <!-- Signature Block -->
+                <div class="flex flex-col items-center">
+                    <p class="font-serif-elegant italic text-[17px] text-[#c8b6a2]/90 mb-2">
+                        With all my love,
+                    </p>
+                    <p class="text-[36px] sm:text-[42px] leading-tight text-glow-gold font-serif-elegant">
+                        Үүрд чинийх…
+                    </p>
+                    <p class="text-[14px] tracking-[0.25em] uppercase text-[#f6cc7a]/70 mt-1">
+                        Anata
+                    </p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        /* ===================== QUIZ DATA & LOGIC ===================== */
+        const questions = [
+            {
+                q: "Нэгэн уралдаанд чи 2-р байранд гүйж яваа хүнийг гүйцэж түрүүллээ. Одоо чи хэддүгээр байранд явна вэ?",
+                options: ["1-р байр", "2-р байр", "3-р байр"],
+                correct: 1
+            },
+            {
+                q: "Ямар сар 28 хоногтой вэ?",
+                options: ["Зөвхөн 2-р сар", "Бүх сар", "12-р сар"],
+                correct: 1
+            },
+            {
+                q: "Хэрэв 5 машин 5 минутад 5 ширхэг эд анги хийдэг бол 100 машин 100 ширхэг эд ангийг хэдэн минутад хийх вэ?",
+                options: ["100 минут", "5 минут", "20 минут"],
+                correct: 1
+            }
+        ];
+
+        let currentQIndex = 0;
+        let isTransitioning = false;
+
+        function renderQuestion() {
+            const qData = questions[currentQIndex];
+            document.getElementById('question-text').textContent = qData.q;
+            document.getElementById('quiz-counter').textContent = `${currentQIndex + 1} / ${questions.length}`;
+
+            // Update progress dots
+            const dots = document.querySelectorAll('.progress-dot');
+            dots.forEach((dot, idx) => {
+                if (idx <= currentQIndex) {
+                    dot.className = "progress-dot w-2.5 h-2.5 rounded-full bg-[#f4d29c] shadow-[0_0_10px_#f4d29c] transition-all duration-300";
+                } else {
+                    dot.className = "progress-dot w-2.5 h-2.5 rounded-full bg-[#c8b6a2]/25 transition-all duration-300";
+                }
+            });
+
+            // Reset feedback
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.style.opacity = '0';
+            feedback.textContent = '';
+
+            // Render options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full py-3.5 px-4 rounded-xl text-[14.5px] text-[#e8d9c5] text-center cursor-pointer font-normal";
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswer(idx, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex, btnEl) {
+            if (isTransitioning) return;
+            const qData = questions[currentQIndex];
+            const feedback = document.getElementById('quiz-feedback');
+            const card = document.getElementById('quiz-card');
+
+            if (selectedIndex === qData.correct) {
+                isTransitioning = true;
+                btnEl.classList.add('option-correct');
+                feedback.style.color = '#f4d29c';
+                feedback.textContent = currentQIndex === questions.length - 1 
+                    ? "Яг зөв! Дугтуй руу шилжиж байна... ✨" 
+                    : "Яг зөв, ухаантай шүү! ✨";
+                feedback.style.opacity = '1';
+
+                setTimeout(() => {
+                    if (currentQIndex < questions.length - 1) {
+                        currentQIndex++;
+                        renderQuestion();
+                        isTransitioning = false;
+                    } else {
+                        showScreen('screen-passcode');
+                        isTransitioning = false;
+                    }
+                }, 900);
+            } else {
+                btnEl.classList.add('option-wrong');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth; // trigger reflow
+                card.classList.add('animate-shake');
+
+                feedback.style.color = '#e8938b';
+                feedback.textContent = "Арай л биш байна, дахиад бодоод үзээрэй ❤️";
+                feedback.style.opacity = '1';
+
+                setTimeout(() => {
+                    btnEl.classList.remove('option-wrong');
+                }, 700);
+            }
+        }
+
+        /* ===================== PASSCODE LOGIC (090806) ===================== */
+        const SECRET_CODE = "090806";
+        let enteredCode = "";
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < enteredCode.length) {
+                    dot.style.backgroundColor = '#f4d29c';
+                    dot.style.borderColor = '#f4d29c';
+                    dot.style.boxShadow = '0 0 12px rgba(244, 210, 156, 0.8)';
+                } else {
+                    dot.style.backgroundColor = 'transparent';
+                    dot.style.borderColor = 'rgba(244, 210, 156, 0.5)';
+                    dot.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        function pressKey(num) {
+            if (enteredCode.length >= 6) return;
+            document.getElementById('passcode-feedback').style.opacity = '0';
+            enteredCode += num;
+            updatePinDots();
+
+            if (enteredCode.length === 6) {
+                setTimeout(checkPasscode, 220);
+            }
+        }
+
+        function pressBackspace() {
+            if (enteredCode.length === 0) return;
+            enteredCode = enteredCode.slice(0, -1);
+            updatePinDots();
+            document.getElementById('passcode-feedback').style.opacity = '0';
+        }
+
+        function checkPasscode() {
+            const dotsWrapper = document.getElementById('passcode-dots-wrapper');
+            const feedback = document.getElementById('passcode-feedback');
+
+            if (enteredCode === SECRET_CODE) {
+                // Unlock animation
+                const seal = document.getElementById('wax-seal-el');
+                seal.style.transition = 'all 0.6s ease';
+                seal.style.transform = 'scale(1.6)';
+                seal.style.opacity = '0';
+
+                // Trigger golden sparkle burst
+                burstSparkles();
+
+                // Update top bar to UNLOCKED
+                document.getElementById('nav-status-text').textContent = 'UNLOCKED';
+                document.getElementById('nav-lock-icon').innerHTML = `
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                `;
+
+                setTimeout(() => {
+                    showScreen('screen-letter');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 650);
+            } else {
+                dotsWrapper.classList.remove('animate-shake');
+                void dotsWrapper.offsetWidth;
+                dotsWrapper.classList.add('animate-shake');
+                feedback.style.opacity = '1';
+
+                setTimeout(() => {
+                    enteredCode = "";
+                    updatePinDots();
+                }, 550);
+            }
+        }
+
+        /* ===================== SCREEN NAVIGATION ===================== */
+        function showScreen(screenId) {
+            ['screen-quiz', 'screen-passcode', 'screen-letter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('screen-hidden');
+                    el.classList.add('screen-active');
+                } else {
+                    el.classList.remove('screen-active');
+                    el.classList.add('screen-hidden');
+                }
+            });
+        }
+
+        function resetToStart() {
+            currentQIndex = 0;
+            enteredCode = "";
+            updatePinDots();
+            const seal = document.getElementById('wax-seal-el');
+            seal.style.transform = 'scale(1)';
+            seal.style.opacity = '1';
+
+            document.getElementById('nav-status-text').textContent = 'PRIVATE';
+            document.getElementById('nav-lock-icon').innerHTML = `
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            `;
+
+            renderQuestion();
+            showScreen('screen-quiz');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ===================== AMBIENT GOLDEN PARTICLES ===================== */
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let sparkles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Create ambient floating golden dust
+        for (let i = 0; i < 38; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.8 + 0.6,
+                vy: Math.random() * 0.35 + 0.12,
+                vx: (Math.random() - 0.5) * 0.25,
+                alpha: Math.random() * 0.45 + 0.15
+            });
+        }
+
+        function burstSparkles() {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 3;
+            for (let i = 0; i < 45; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4.5 + 1.5;
+                sparkles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1,
+                    r: Math.random() * 2.5 + 1,
+                    life: 1,
+                    decay: Math.random() * 0.02 + 0.012
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Ambient dust / soft snow
+            particles.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                if (p.y > canvas.height) {
+                    p.y = -5;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(244, 210, 156, ${p.alpha})`;
+                ctx.fill();
+            });
+
+            // Unlock burst sparkles
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const s = sparkles[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.05; // gentle gravity
+                s.life -= s.decay;
+                if (s.life <= 0) {
+                    sparkles.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 224, 155, ${s.life})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        // Start app
+        window.onload = () => {
+            renderQuestion();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
